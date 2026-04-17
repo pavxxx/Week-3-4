@@ -1,114 +1,117 @@
 import java.util.*;
 
-public class Week_3_and_4 {
+// Transaction Model
+class Transaction {
+    String id;
+    double fee;
+    String timestamp; // simple string (HH:mm)
 
-    // ================= LINEAR SEARCH =================
-    public static void linearSearch(int[] arr, int target) {
-        int comparisons = 0;
+    public Transaction(String id, double fee, String timestamp) {
+        this.id = id;
+        this.fee = fee;
+        this.timestamp = timestamp;
+    }
+
+    @Override
+    public String toString() {
+        return id + ":" + fee + "@" + timestamp;
+    }
+}
+
+// Main System
+public class Week_3_and_4{
+
+    // Bubble Sort (by fee)
+    public static void bubbleSort(List<Transaction> list) {
+        int n = list.size();
+        int passes = 0, swaps = 0;
+
+        for (int i = 0; i < n - 1; i++) {
+            boolean swapped = false;
+            passes++;
+
+            for (int j = 0; j < n - i - 1; j++) {
+                if (list.get(j).fee > list.get(j + 1).fee) {
+                    // swap
+                    Transaction temp = list.get(j);
+                    list.set(j, list.get(j + 1));
+                    list.set(j + 1, temp);
+                    swaps++;
+                    swapped = true;
+                }
+            }
+
+            if (!swapped) break; // early termination
+        }
+
+        System.out.println("Bubble Sort Result: " + list);
+        System.out.println("Passes: " + passes + ", Swaps: " + swaps);
+    }
+
+    // Insertion Sort (by fee + timestamp)
+    public static void insertionSort(List<Transaction> list) {
+        for (int i = 1; i < list.size(); i++) {
+            Transaction key = list.get(i);
+            int j = i - 1;
+
+            // Stable comparison: fee first, then timestamp
+            while (j >= 0 && compare(list.get(j), key) > 0) {
+                list.set(j + 1, list.get(j));
+                j--;
+            }
+            list.set(j + 1, key);
+        }
+
+        System.out.println("Insertion Sort Result: " + list);
+    }
+
+    // Comparator logic
+    private static int compare(Transaction t1, Transaction t2) {
+        if (t1.fee != t2.fee) {
+            return Double.compare(t1.fee, t2.fee);
+        }
+        return t1.timestamp.compareTo(t2.timestamp);
+    }
+
+    // Outlier detection
+    public static void findOutliers(List<Transaction> list) {
+        System.out.print("High-fee outliers (>50): ");
         boolean found = false;
 
-        for (int i = 0; i < arr.length; i++) {
-            comparisons++;
-            if (arr[i] == target) {
-                System.out.println("Linear: Found at index " + i);
+        for (Transaction t : list) {
+            if (t.fee > 50) {
+                System.out.print(t + " ");
                 found = true;
-                break;
             }
         }
 
         if (!found) {
-            System.out.println("Linear: Not found");
+            System.out.print("none");
         }
-
-        System.out.println("Comparisons: " + comparisons);
+        System.out.println();
     }
 
-    // ================= BINARY SEARCH (INSERTION POINT) =================
-    public static int findInsertionPoint(int[] arr, int target) {
-        int low = 0, high = arr.length - 1;
-        int comparisons = 0;
-
-        while (low <= high) {
-            comparisons++;
-            int mid = (low + high) / 2;
-
-            if (arr[mid] == target) {
-                System.out.println("Binary: Found at index " + mid);
-                System.out.println("Comparisons: " + comparisons);
-                return mid;
-            } else if (arr[mid] < target) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-
-        System.out.println("Binary: Not found, insertion index = " + low);
-        System.out.println("Comparisons: " + comparisons);
-        return low;
-    }
-
-    // ================= FLOOR =================
-    public static Integer findFloor(int[] arr, int target) {
-        int low = 0, high = arr.length - 1;
-        Integer floor = null;
-
-        while (low <= high) {
-            int mid = (low + high) / 2;
-
-            if (arr[mid] == target) {
-                return arr[mid];
-            } else if (arr[mid] < target) {
-                floor = arr[mid];
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-        return floor;
-    }
-
-    // ================= CEILING =================
-    public static Integer findCeiling(int[] arr, int target) {
-        int low = 0, high = arr.length - 1;
-        Integer ceiling = null;
-
-        while (low <= high) {
-            int mid = (low + high) / 2;
-
-            if (arr[mid] == target) {
-                return arr[mid];
-            } else if (arr[mid] < target) {
-                low = mid + 1;
-            } else {
-                ceiling = arr[mid];
-                high = mid - 1;
-            }
-        }
-        return ceiling;
-    }
-
-    // ================= MAIN =================
+    // Driver
     public static void main(String[] args) {
 
-        int[] unsorted = {50, 10, 100, 25};
-        int target = 30;
+        List<Transaction> transactions = new ArrayList<>();
 
-        // Linear Search (unsorted)
-        linearSearch(unsorted, target);
+        // Sample Input
+        transactions.add(new Transaction("id1", 10.5, "10:00"));
+        transactions.add(new Transaction("id2", 25.0, "09:30"));
+        transactions.add(new Transaction("id3", 5.0, "10:15"));
 
-        // Sort for binary search
-        Arrays.sort(unsorted);
-        System.out.println("\nSorted Risks: " + Arrays.toString(unsorted));
+        // Choose algorithm based on size
+        if (transactions.size() <= 100) {
+            bubbleSort(new ArrayList<>(transactions)); // copy to preserve original
+        } else if (transactions.size() <= 1000) {
+            insertionSort(new ArrayList<>(transactions));
+        }
 
-        // Binary Search + insertion point
-        int index = findInsertionPoint(unsorted, target);
+        // Always run insertion sort for audit (fee + timestamp)
+        insertionSort(transactions);
 
-        // Floor & Ceiling
-        Integer floor = findFloor(unsorted, target);
-        Integer ceiling = findCeiling(unsorted, target);
-
-        System.out.println("\nFloor(" + target + "): " + floor);
-        System.out.println("Ceiling(" + target + "): " + ceiling);
+        // Detect outliers
+        findOutliers(transactions);
     }
 }
