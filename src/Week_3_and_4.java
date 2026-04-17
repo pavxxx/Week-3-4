@@ -1,108 +1,111 @@
 import java.util.*;
 
+// Client Model
+class Client {
+    String name;
+    int riskScore;
+    double accountBalance;
+
+    public Client(String name, int riskScore, double accountBalance) {
+        this.name = name;
+        this.riskScore = riskScore;
+        this.accountBalance = accountBalance;
+    }
+
+    @Override
+    public String toString() {
+        return name + ":" + riskScore;
+    }
+}
+
+// Main Class
 public class Week_3_and_4 {
 
-    // ================= LINEAR SEARCH =================
-    public static void linearSearch(String[] arr, String target) {
-        int first = -1, last = -1;
-        int comparisons = 0;
+    // Bubble Sort (Ascending by riskScore)
+    public static void bubbleSort(Client[] clients) {
+        int n = clients.length;
+        int swaps = 0;
 
-        for (int i = 0; i < arr.length; i++) {
-            comparisons++;
-            if (arr[i].equals(target)) {
-                if (first == -1) first = i;
-                last = i;
+        for (int i = 0; i < n - 1; i++) {
+            boolean swapped = false;
+
+            for (int j = 0; j < n - i - 1; j++) {
+                if (clients[j].riskScore > clients[j + 1].riskScore) {
+
+                    // swap
+                    Client temp = clients[j];
+                    clients[j] = clients[j + 1];
+                    clients[j + 1] = temp;
+
+                    swaps++;
+                    swapped = true;
+
+                    // visualize swap
+                    System.out.println("Swap: " + Arrays.toString(clients));
+                }
             }
+
+            if (!swapped) break; // optimization
         }
 
-        System.out.println("Linear Search:");
-        System.out.println("First Occurrence: " + first);
-        System.out.println("Last Occurrence: " + last);
-        System.out.println("Comparisons: " + comparisons);
+        System.out.println("\nBubble Sort (Ascending): " + Arrays.toString(clients));
+        System.out.println("Total Swaps: " + swaps);
     }
 
-    // ================= BINARY SEARCH =================
-    public static void binarySearch(String[] arr, String target) {
-        int comparisons = 0;
+    // Insertion Sort (Descending by riskScore, then accountBalance)
+    public static void insertionSort(Client[] clients) {
+        for (int i = 1; i < clients.length; i++) {
+            Client key = clients[i];
+            int j = i - 1;
 
-        int first = findFirst(arr, target);
-        int last = findLast(arr, target);
-
-        comparisons += comparisonCount;
-
-        if (first == -1) {
-            System.out.println("\nBinary Search: Not Found");
-        } else {
-            int count = last - first + 1;
-
-            System.out.println("\nBinary Search:");
-            System.out.println("Found at index: " + first);
-            System.out.println("Total Occurrences: " + count);
-            System.out.println("Comparisons: " + comparisons);
-        }
-    }
-
-    static int comparisonCount = 0;
-
-    // Find first occurrence
-    private static int findFirst(String[] arr, String target) {
-        int low = 0, high = arr.length - 1;
-        int result = -1;
-
-        while (low <= high) {
-            comparisonCount++;
-            int mid = (low + high) / 2;
-
-            if (arr[mid].equals(target)) {
-                result = mid;
-                high = mid - 1; // search left
-            } else if (arr[mid].compareTo(target) < 0) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
+            // Descending order + secondary sort
+            while (j >= 0 && compare(clients[j], key) < 0) {
+                clients[j + 1] = clients[j];
+                j--;
             }
+
+            clients[j + 1] = key;
         }
-        return result;
+
+        System.out.println("\nInsertion Sort (Descending): " + Arrays.toString(clients));
     }
 
-    // Find last occurrence
-    private static int findLast(String[] arr, String target) {
-        int low = 0, high = arr.length - 1;
-        int result = -1;
-
-        while (low <= high) {
-            comparisonCount++;
-            int mid = (low + high) / 2;
-
-            if (arr[mid].equals(target)) {
-                result = mid;
-                low = mid + 1; // search right
-            } else if (arr[mid].compareTo(target) < 0) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
+    // Comparator logic
+    private static int compare(Client c1, Client c2) {
+        if (c1.riskScore != c2.riskScore) {
+            return Integer.compare(c1.riskScore, c2.riskScore);
         }
-        return result;
+        return Double.compare(c1.accountBalance, c2.accountBalance);
     }
 
-    // ================= MAIN =================
+    // Top N highest risk clients
+    public static void topRisks(Client[] clients, int topN) {
+        System.out.print("\nTop " + topN + " High Risk Clients: ");
+
+        for (int i = 0; i < Math.min(topN, clients.length); i++) {
+            System.out.print(clients[i].name + "(" + clients[i].riskScore + ") ");
+        }
+        System.out.println();
+    }
+
+    // Main method
     public static void main(String[] args) {
 
-        String[] logs = {"accB", "accA", "accB", "accC"};
+        Client[] clients = {
+                new Client("clientC", 80, 5000),
+                new Client("clientA", 20, 2000),
+                new Client("clientB", 50, 3000)
+        };
 
-        // Linear Search (unsorted)
-        linearSearch(logs, "accB");
+        // Bubble Sort (ascending)
+        Client[] bubbleArray = clients.clone();
+        bubbleSort(bubbleArray);
 
-        // Sort before Binary Search
-        Arrays.sort(logs);
+        // Insertion Sort (descending)
+        Client[] insertionArray = clients.clone();
+        insertionSort(insertionArray);
 
-        System.out.println("\nSorted Logs: " + Arrays.toString(logs));
-
-        // Reset comparison counter
-        comparisonCount = 0;
-
-        // Binary Search
-        binarySearch(logs, "accB");
+        // Top 3 risks
+        topRisks(insertionArray, 3);
     }
 }
